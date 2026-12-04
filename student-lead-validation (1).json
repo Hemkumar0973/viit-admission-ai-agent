@@ -1,0 +1,494 @@
+{
+  "name": "VIIT - Student Lead Validation",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "student_name"
+            },
+            {
+              "name": "mobile_number"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "interested_course"
+            },
+            {
+              "name": "enquiry"
+            },
+            {
+              "name": "consent",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9e64fe76-42a7-4345-8815-139f3b07b64d",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item => {\n  const data = item.json;\n\n  const name = String(data.student_name ?? data.Student_Name ?? '').trim();\n  const mobile = String(data.mobile_number ?? data.Mobile_Number ?? '').trim();\n  const email = String(data.email ?? data.Email ?? '').trim();\n  const course = String(data.interested_course ?? data.Interested_Course ?? '').trim();\n  const enquiry = String(data.enquiry ?? data.Enquiry ?? '').trim();\n  const consent = (data.consent ?? data.Consent) === true;\n\n  const errors = [];\n\n  if (name.length < 2) {\n    errors.push('Please provide a valid student name.');\n  }\n\n  if (!/^[6-9]\\d{9}$/.test(mobile)) {\n    errors.push('Please provide a valid 10-digit Indian mobile number.');\n  }\n\n  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {\n    errors.push('Please provide a valid email address.');\n  }\n\n  if (!course) {\n    errors.push('Please provide the interested course.');\n  }\n\n  if (!enquiry) {\n    errors.push('Please provide the admission enquiry.');\n  }\n\n  if (!consent) {\n    errors.push('Explicit consent is required to save student details.');\n  }\n\n  return {\n    json: {\n      student_name: name,\n      mobile_number: mobile,\n      email: email,\n      interested_course: course,\n      enquiry: enquiry,\n      consent: consent,\n      valid: errors.length === 0,\n      errors: errors,\n      status: errors.length === 0 ? 'New' : 'Invalid'\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2cf11dec-50bc-4764-a395-9c16d55ac828",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "900809be-35f4-4345-affe-dd29ed4c3005",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "0e5470c8-2c6c-4cf8-bd9c-cd1ba1df5c17",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Student Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.setZone('Asia/Kolkata').toFormat('dd-MM-yyyy HH:mm:ss') }}",
+            "Student Name": "={{ $json.student_name }}",
+            "Mobile Number": "={{ $json.mobile_number }}",
+            "Email": "={{ $json.email }}",
+            "Interested Course": "={{ $json.interested_course }}",
+            "Enquiry": "={{ $json.enquiry }}",
+            "Consent": "={{ $json.consent }}",
+            "Status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student Name",
+              "displayName": "Student Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mobile Number",
+              "displayName": "Mobile Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interested Course",
+              "displayName": "Interested Course",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Enquiry",
+              "displayName": "Enquiry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consent",
+              "displayName": "Consent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "473a5502-49de-4c58-b029-741c792e82aa",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1dda818c-4ece-4a5e-b6a4-4c2700777ee2",
+              "name": "success",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "0d0d9482-fd9e-48b2-9769-d992ac97895f",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "c12a02a8-6d8f-437f-bcf5-079780306221",
+              "name": "message",
+              "value": "Student admission enquiry saved successfully.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        912,
+        -96
+      ],
+      "id": "e900d2af-d0fa-4d1c-8186-9fdf31472c45",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "716a1eb9-b52e-4050-92bd-56d04ead5599",
+              "name": "success",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "28b50d41-2a28-42bb-93bf-46c055ca8003",
+              "name": "status",
+              "value": "invalid",
+              "type": "string"
+            },
+            {
+              "id": "f2a5459e-a0a2-4b35-b904-91c6ef04a391",
+              "name": "message",
+              "value": "Validation failed. Please check the details and provide consent before saving.",
+              "type": "string"
+            },
+            {
+              "id": "d7f5d6f3-2fa8-48a0-9094-6dab8d0e0043",
+              "name": "errors",
+              "value": "={{ $json.errors }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "4b5289bc-2dba-4e25-8958-c06a2c23a240",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Student Leads",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Mobile Number",
+              "lookupValue": "={{ $json.mobile_number }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        144
+      ],
+      "id": "b1fa3d12-e89d-4032-b31d-fca29e57bf91",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const student = $('Code in JavaScript').first().json;\n\nconst rows = $input.all().map(item => item.json);\n\nconst normalize = value =>\n  String(value ?? '').trim().toLowerCase().replace(/\\s+/g, ' ');\n\nconst duplicate = rows.some(row => {\n  return (\n    normalize(row['Mobile Number']) ===\n      normalize(student.mobile_number) &&\n\n    normalize(row['Interested Course']) ===\n      normalize(student.interested_course)\n  );\n});\n\nreturn [\n  {\n    json: {\n      ...student,\n      duplicate: duplicate,\n      can_save: student.valid === true &&\n                student.consent === true &&\n                !duplicate,\n      status: duplicate ? 'Duplicate' :\n              student.valid === true &&\n              student.consent === true ? 'New' : 'Invalid'\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        144
+      ],
+      "id": "837073b5-0c01-4de0-83ed-0e165aa586df",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2d67f6f5-9e55-44ef-99c3-e10d77a55fef",
+              "leftValue": "={{ $json.can_save }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1248,
+        144
+      ],
+      "id": "7fd8ab11-294c-4aab-8665-cc890b4a6151",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ecf289f-1645-4024-b383-250843faa44a",
+              "name": "success",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "4b5d9020-4b92-478a-a121-e2f598170436",
+              "name": "status",
+              "value": "duplicate",
+              "type": "string"
+            },
+            {
+              "id": "ac1524a3-59c0-4c8a-9237-edfd889a2383",
+              "name": "message",
+              "value": "This admission enquiry has already been registered. No duplicate entry was created.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1520,
+        272
+      ],
+      "id": "ffce49f9-0be8-4cd4-b04b-63d174c23433",
+      "name": "Edit Fields2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
