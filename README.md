@@ -1,6 +1,6 @@
 # VIIT - AI Admission Enquiry Agent
 
-An AI-powered college admission enquiry and student lead management system built using n8n, Google Gemini, Google Sheets, and JavaScript.
+An AI-powered college admission enquiry and student lead management system built using n8n, Google Gemini, and Google Sheets, with AI-assisted JavaScript for workflow logic.
 
 ## Project Overview
 
@@ -30,9 +30,8 @@ The system uses a Google Sheets-based knowledge base to provide relevant college
 | n8n | Workflow automation |
 | Google Gemini | AI language model |
 | Google Sheets | Knowledge base and lead storage |
-| JavaScript | Data validation and duplicate detection |
-| Simple Memory | Conversation context |
-| CSS | Chatbot interface customization |
+| JavaScript (AI-assisted) | Data validation and duplicate detection || Simple Memory | Conversation context |
+| CSS (AI-assisted) | Chatbot interface customization |
 | GitHub | Version control and project documentation |
 
 ## System Architecture
@@ -159,13 +158,12 @@ Production deployment requires additional security, access control, and privacy 
 
 ## Project Purpose
 
-This project was developed as a practical AI automation portfolio project to demonstrate skills in:
+This project was developed as a practical AI automation portfolio project to demonstrate hands-on experience with:
 
 - AI Agent Development
 - Workflow Automation
 - Prompt Engineering
-- JavaScript Data Validation
-- API Integration
+- AI-assisted Data Validation- API Integration
 - Conversational AI
 - Lead Management
 - Google Sheets Automation
